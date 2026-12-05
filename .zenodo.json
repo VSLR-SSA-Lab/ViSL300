@@ -1,0 +1,14 @@
+{
+  "title": "ViSL300 toolkit",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Tools for loading the ViSL300 isolated Vietnamese Sign Language dataset (video, depth and skeleton readers, verification script and benchmarks).",
+  "creators": [
+    {"name": "Nguyen, Thi-Huong"},
+    {"name": "Duong, Doan-Tung"},
+    {"name": "Nguyen, Van-Toi"}
+  ],
+  "keywords": ["sign language", "Vietnamese Sign Language", "dataset"],
+  "access_right": "open"
+}

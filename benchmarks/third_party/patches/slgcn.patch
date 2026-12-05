@@ -1,0 +1,108 @@
+diff -ruN a/slgcn/decouple_gcn_attn.py b/slgcn/decouple_gcn_attn.py
+--- a/slgcn/decouple_gcn_attn.py
++++ b/slgcn/decouple_gcn_attn.py
+@@ -4,8 +4,8 @@
+ from torch.autograd import Variable
+ import numpy as np
+ import math
+-from model.dropSke import DropBlock_Ske
+-from model.dropT import DropBlockT_1d
++from .dropSke import DropBlock_Ske
++from .dropT import DropBlockT_1d
+ 
+ 
+ def import_class(name):
+@@ -21,18 +21,18 @@
+     n = weight.size(0)
+     k1 = weight.size(1)
+     k2 = weight.size(2)
+-    nn.init.normal(weight, 0, math.sqrt(2. / (n * k1 * k2)))
+-    nn.init.constant(conv.bias, 0)
++    nn.init.normal_(weight, 0, math.sqrt(2. / (n * k1 * k2)))
++    nn.init.constant_(conv.bias, 0)
+ 
+ 
+ def conv_init(conv):
+-    nn.init.kaiming_normal(conv.weight, mode='fan_out')
+-    nn.init.constant(conv.bias, 0)
++    nn.init.kaiming_normal_(conv.weight, mode='fan_out')
++    nn.init.constant_(conv.bias, 0)
+ 
+ 
+ def bn_init(bn, scale):
+-    nn.init.constant(bn.weight, scale)
+-    nn.init.constant(bn.bias, 0)
++    nn.init.constant_(bn.weight, scale)
++    nn.init.constant_(bn.bias, 0)
+ 
+ 
+ class unit_tcn(nn.Module):
+@@ -104,19 +104,18 @@
+         bn_init(self.bn, 1e-6)
+ 
+         self.Linear_weight = nn.Parameter(torch.zeros(
+-            in_channels, out_channels * num_subset, requires_grad=True, device='cuda'), requires_grad=True)
++            in_channels, out_channels * num_subset, requires_grad=True), requires_grad=True)
+         nn.init.normal_(self.Linear_weight, 0, math.sqrt(
+             0.5 / (out_channels * num_subset)))
+ 
+         self.Linear_bias = nn.Parameter(torch.zeros(
+-            1, out_channels * num_subset, 1, 1, requires_grad=True, device='cuda'), requires_grad=True)
+-        nn.init.constant(self.Linear_bias, 1e-6)
++            1, out_channels * num_subset, 1, 1, requires_grad=True), requires_grad=True)
++        nn.init.constant_(self.Linear_bias, 1e-6)
+ 
+         eye_array = []
+         for i in range(out_channels):
+             eye_array.append(torch.eye(num_point))
+-        self.eyes = nn.Parameter(torch.tensor(torch.stack(
+-            eye_array), requires_grad=False, device='cuda'), requires_grad=False)  # [c,25,25]
++        self.register_buffer('eyes', torch.stack(eye_array))  # [c,V,V]
+ 
+     def norm(self, A):
+         b, c, h, w = A.size()
+@@ -154,11 +153,11 @@
+         num_jpts = A.shape[-1]
+         self.gcn1 = unit_gcn(in_channels, out_channels, A, groups, num_point)
+         self.tcn1 = unit_tcn(out_channels, out_channels,
+-                             stride=stride, num_point=num_point)
++                             stride=stride, num_point=num_point, block_size=block_size)
+         self.relu = nn.ReLU()
+ 
+-        self.A = nn.Parameter(torch.tensor(np.sum(np.reshape(A.astype(np.float32), [
+-                              3, num_point, num_point]), axis=0), dtype=torch.float32, requires_grad=False, device='cuda'), requires_grad=False)
++        self.register_buffer('A', torch.tensor(np.sum(np.reshape(A.astype(np.float32), [
++                              3, num_point, num_point]), axis=0), dtype=torch.float32))
+ 
+         if not residual:
+             self.residual = lambda x: 0
+@@ -228,7 +227,7 @@
+         if graph is None:
+             raise ValueError()
+         else:
+-            Graph = import_class(graph)
++            Graph = import_class(graph) if isinstance(graph, str) else graph
+             self.graph = Graph(**graph_args)
+ 
+         A = self.graph.A
+@@ -249,7 +248,7 @@
+         self.l10 = TCN_GCN_unit(256, 256, A, groups, num_point, block_size)
+ 
+         self.fc = nn.Linear(256, num_class)
+-        nn.init.normal(self.fc.weight, 0, math.sqrt(2. / num_class))
++        nn.init.normal_(self.fc.weight, 0, math.sqrt(2. / num_class))
+         bn_init(self.data_bn, 1)
+ 
+     def forward(self, x, keep_prob=0.9):
+diff -ruN a/slgcn/dropSke.py b/slgcn/dropSke.py
+--- a/slgcn/dropSke.py
++++ b/slgcn/dropSke.py
+@@ -24,6 +24,8 @@
+             gamma = (1. - self.keep_prob) / (1 + 1.92)
+         elif self.num_point == 20:  # Kinect V1
+             gamma = (1. - self.keep_prob) / (1 + 1.9)
++        elif self.num_point == 27:
++            gamma = (1. - self.keep_prob) / (1 + 1.92)
+         else:
+             gamma = (1. - self.keep_prob) / (1 + 1.92)
+             warnings.warn('undefined skeleton graph')

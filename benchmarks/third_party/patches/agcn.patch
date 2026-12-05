@@ -1,0 +1,31 @@
+diff -ruN a/agcn/agcn.py b/agcn/agcn.py
+--- a/agcn/agcn.py
++++ b/agcn/agcn.py
+@@ -57,7 +57,7 @@
+         self.inter_c = inter_channels
+         self.PA = nn.Parameter(torch.from_numpy(A.astype(np.float32)))
+         nn.init.constant_(self.PA, 1e-6)
+-        self.A = Variable(torch.from_numpy(A.astype(np.float32)), requires_grad=False)
++        self.register_buffer('A', torch.from_numpy(A.astype(np.float32)))
+         self.num_subset = num_subset
+ 
+         self.conv_a = nn.ModuleList()
+@@ -91,8 +91,7 @@
+ 
+     def forward(self, x):
+         N, C, T, V = x.size()
+-        A = self.A.cuda(x.get_device())
+-        A = A + self.PA
++        A = self.A + self.PA
+ 
+         y = None
+         for i in range(self.num_subset):
+@@ -136,7 +135,7 @@
+         if graph is None:
+             raise ValueError()
+         else:
+-            Graph = import_class(graph)
++            Graph = import_class(graph) if isinstance(graph, str) else graph
+             self.graph = Graph(**graph_args)
+ 
+         A = self.graph.A

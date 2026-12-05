@@ -1,0 +1,23 @@
+# Video Swin-T (Kinetics-400), RGB, 32 frames
+model: swin3d_t_k400
+modality: rgb
+geometry: g3
+source: cache
+value_map: ""
+depth_w: 1000
+norm: swin3d_k400
+L: 32
+epochs: 15
+batch: 4
+micro_batch: 2
+eval_batch: 2
+workers: 12
+seed: 1
+optimizer: adamw_no_decay_1d
+lr: 1.0e-04
+weight_decay: 0.01
+schedule: warmup_cosine
+warmup_epochs: 1
+lr_warmup_start: 1.0e-06
+lr_end: 1.0e-06
+clip_norm: 1.0

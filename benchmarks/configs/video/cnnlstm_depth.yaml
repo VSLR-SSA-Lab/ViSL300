@@ -1,0 +1,22 @@
+# CNN-LSTM, depth (D1 map repeated to 3 channels), signer crop
+model: rescrnn
+modality: depth
+geometry: g3
+source: cache
+value_map: D1
+depth_w: 1000
+norm: imagenet
+L: 16
+epochs: 20
+batch: 8
+eval_batch: 16
+workers: 12
+seed: 1
+optimizer: adamw
+lr: 1.0e-04
+weight_decay: 0.01
+schedule: warmup_cosine
+warmup_epochs: 1
+lr_warmup_start: 1.0e-07
+lr_end: 1.0e-06
+clip_norm: 5.0

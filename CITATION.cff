@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, along with the ViSL300 dataset record and collection paper."
+title: "ViSL300 toolkit"
+type: software
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/VSLR-SSA-Lab/ViSL300"
+abstract: "Tools for loading the ViSL300 isolated Vietnamese Sign Language dataset (video, depth and skeleton readers, verification script and benchmarks)."
+keywords:
+  - sign language
+  - Vietnamese Sign Language
+  - dataset
+authors:
+  - family-names: Nguyen
+    given-names: Thi-Huong
+  - family-names: Duong
+    given-names: Doan-Tung
+  - family-names: Nguyen
+    given-names: Van-Toi
+references:
+  - type: dataset
+    title: "ViSL300 v1: Multimodal RGB-D and Landmark Dataset for Isolated Vietnamese Sign Language"
+    authors:
+      - family-names: Nguyen
+        given-names: Thi-Huong
+      - family-names: Duong
+        given-names: Doan-Tung
+      - family-names: Nguyen
+        given-names: Van-Toi
+    year: 2026
+    publisher:
+      name: "Harvard Dataverse"
+    doi: "10.7910/DVN/UHIDHC"
+  - type: conference-paper
+    title: "A RGB-D Dataset of Isolated Vietnamese Sign Language"
+    authors:
+      - family-names: Nguyen
+        given-names: Thi-Huong
+      - family-names: Duong
+        given-names: Doan-Tung
+      - family-names: Nguyen
+        given-names: Xuan-Phuoc
+      - family-names: Nguyen
+        given-names: Van-Toi
+    collection-title: "Information and Communication Technology (SOICT 2025)"
+    year: 2027
+    start: 284
+    end: 294
+    publisher:
+      name: "Springer"
+    doi: "10.1007/978-981-92-2600-9_22"

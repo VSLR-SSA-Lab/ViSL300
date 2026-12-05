@@ -1,0 +1,15 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+*.npz
+*.avi
+*.dcmp
+*.pt
+*.pth
+*.ckpt
+runs/
+cache/
+benchmarks/third_party/*
+!benchmarks/third_party/setup.sh
+!benchmarks/third_party/patches/

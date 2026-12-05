@@ -1,0 +1,23 @@
+# MViTv2-S (Kinetics-400), RGB, 16 frames
+model: mvit_v2_s_k400
+modality: rgb
+geometry: g3
+source: cache
+value_map: ""
+depth_w: 1000
+norm: mvit_k400
+L: 16
+epochs: 15
+batch: 4
+micro_batch: 2
+eval_batch: 2
+workers: 12
+seed: 1
+optimizer: adamw_no_decay_1d
+lr: 1.0e-04
+weight_decay: 0.01
+schedule: warmup_cosine
+warmup_epochs: 1
+lr_warmup_start: 1.0e-06
+lr_end: 1.0e-06
+clip_norm: 1.0

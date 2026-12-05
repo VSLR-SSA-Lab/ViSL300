@@ -1,0 +1,113 @@
+diff -ruN a/msg3d/mlp.py b/msg3d/mlp.py
+--- a/msg3d/mlp.py
++++ b/msg3d/mlp.py
+@@ -2,7 +2,7 @@
+ import torch.nn as nn
+ import torch.nn.functional as F
+ 
+-from model.activation import activation_factory
++from .activation import activation_factory
+ 
+ 
+ class MLP(nn.Module):
+diff -ruN a/msg3d/ms_gcn.py b/msg3d/ms_gcn.py
+--- a/msg3d/ms_gcn.py
++++ b/msg3d/ms_gcn.py
+@@ -1,14 +1,13 @@
+ import sys
+-sys.path.insert(0, '')
+ 
+ import torch
+ import torch.nn as nn
+ import torch.nn.functional as F
+ import numpy as np
+ 
+-from graph.tools import k_adjacency, normalize_adjacency_matrix
+-from model.mlp import MLP
+-from model.activation import activation_factory
++from .graph_tools import k_adjacency, normalize_adjacency_matrix
++from .mlp import MLP
++from .activation import activation_factory
+ 
+ 
+ class MultiScale_GraphConv(nn.Module):
+diff -ruN a/msg3d/ms_gtcn.py b/msg3d/ms_gtcn.py
+--- a/msg3d/ms_gtcn.py
++++ b/msg3d/ms_gtcn.py
+@@ -1,15 +1,14 @@
+ import sys
+-sys.path.insert(0, '')
+ 
+ import torch
+ import torch.nn as nn
+ import torch.nn.functional as F
+ import numpy as np
+ 
+-from model.ms_tcn import MultiScale_TemporalConv as MS_TCN
+-from model.mlp import MLP
+-from model.activation import activation_factory
+-from graph.tools import k_adjacency, normalize_adjacency_matrix
++from .ms_tcn import MultiScale_TemporalConv as MS_TCN
++from .mlp import MLP
++from .activation import activation_factory
++from .graph_tools import k_adjacency, normalize_adjacency_matrix
+ 
+ 
+ class UnfoldTemporalWindows(nn.Module):
+diff -ruN a/msg3d/ms_tcn.py b/msg3d/ms_tcn.py
+--- a/msg3d/ms_tcn.py
++++ b/msg3d/ms_tcn.py
+@@ -1,10 +1,9 @@
+ import sys
+-sys.path.insert(0, '')
+ 
+ import torch
+ import torch.nn as nn
+ 
+-from model.activation import activation_factory
++from .activation import activation_factory
+ 
+ 
+ class TemporalConv(nn.Module):
+diff -ruN a/msg3d/msg3d.py b/msg3d/msg3d.py
+--- a/msg3d/msg3d.py
++++ b/msg3d/msg3d.py
+@@ -1,5 +1,4 @@
+ import sys
+-sys.path.insert(0, '')
+ 
+ import math
+ import numpy as np
+@@ -7,12 +6,17 @@
+ import torch.nn as nn
+ import torch.nn.functional as F
+ 
+-from utils import import_class, count_params
+-from model.ms_gcn import MultiScale_GraphConv as MS_GCN
+-from model.ms_tcn import MultiScale_TemporalConv as MS_TCN
+-from model.ms_gtcn import SpatialTemporal_MS_GCN, UnfoldTemporalWindows
+-from model.mlp import MLP
+-from model.activation import activation_factory
++def import_class(name):
++    components = name.split('.')
++    mod = __import__(components[0])
++    for comp in components[1:]:
++        mod = getattr(mod, comp)
++    return mod
++from .ms_gcn import MultiScale_GraphConv as MS_GCN
++from .ms_tcn import MultiScale_TemporalConv as MS_TCN
++from .ms_gtcn import SpatialTemporal_MS_GCN, UnfoldTemporalWindows
++from .mlp import MLP
++from .activation import activation_factory
+ 
+ 
+ class MS_G3D(nn.Module):
+@@ -113,7 +117,7 @@
+                  in_channels=3):
+         super(Model, self).__init__()
+ 
+-        Graph = import_class(graph)
++        Graph = import_class(graph) if isinstance(graph, str) else graph
+         A_binary = Graph().A_binary
+ 
+         self.data_bn = nn.BatchNorm1d(num_person * in_channels * num_point)

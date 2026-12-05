@@ -1,0 +1,68 @@
+diff -ruN a/spoter/spoter_model.py b/spoter/spoter_model.py
+--- a/spoter/spoter_model.py
++++ b/spoter/spoter_model.py
+@@ -1,4 +1,3 @@
+-
+ import copy
+ import torch
+ 
+@@ -10,6 +9,11 @@
+     return nn.ModuleList([copy.deepcopy(mod) for _ in range(n)])
+ 
+ 
++class _NoSelfAttn:
++    # Stand-in for the deleted self-attention: torch 2.x reads layers[0].self_attn.batch_first.
++    batch_first = False
++
++
+ class SPOTERTransformerDecoderLayer(nn.TransformerDecoderLayer):
+     """
+     Edited TransformerDecoderLayer implementation omitting the redundant self-attention operation as opposed to the
+@@ -20,10 +24,12 @@
+         super(SPOTERTransformerDecoderLayer, self).__init__(d_model, nhead, dim_feedforward, dropout, activation)
+ 
+         del self.self_attn
++        self.self_attn = _NoSelfAttn()
+ 
+     def forward(self, tgt: torch.Tensor, memory: torch.Tensor, tgt_mask: Optional[torch.Tensor] = None,
+                 memory_mask: Optional[torch.Tensor] = None, tgt_key_padding_mask: Optional[torch.Tensor] = None,
+-                memory_key_padding_mask: Optional[torch.Tensor] = None) -> torch.Tensor:
++                memory_key_padding_mask: Optional[torch.Tensor] = None,
++                tgt_is_causal: bool = False, memory_is_causal: bool = False) -> torch.Tensor:
+ 
+         tgt = tgt + self.dropout1(tgt)
+         tgt = self.norm1(tgt)
+@@ -41,14 +47,13 @@
+ class SPOTER(nn.Module):
+     """
+     Implementation of the SPOTER (Sign POse-based TransformER) architecture for sign language recognition from sequence
+-    of skeletal data.
++    of skeletal data. Input (B, L, hidden_dim), output (B, num_classes).
+     """
+ 
+-    def __init__(self, num_classes, hidden_dim=55):
++    def __init__(self, num_classes, hidden_dim=162):
+         super().__init__()
+ 
+-        self.row_embed = nn.Parameter(torch.rand(50, hidden_dim))
+-        self.pos = nn.Parameter(torch.cat([self.row_embed[0].unsqueeze(0).repeat(1, 1, 1)], dim=-1).flatten(0, 1).unsqueeze(0))
++        self.pos = nn.Parameter(torch.rand(1, 1, hidden_dim))
+         self.class_query = nn.Parameter(torch.rand(1, hidden_dim))
+         self.transformer = nn.Transformer(hidden_dim, 9, 6, 6)
+         self.linear_class = nn.Linear(hidden_dim, num_classes)
+@@ -59,11 +64,12 @@
+         self.transformer.decoder.layers = _get_clones(custom_decoder_layer, self.transformer.decoder.num_layers)
+ 
+     def forward(self, inputs):
+-        h = torch.unsqueeze(inputs.flatten(start_dim=1), 1).float()
+-        h = self.transformer(self.pos + h, self.class_query.unsqueeze(0)).transpose(0, 1)
++        h = inputs.float().transpose(0, 1)
++        q = self.class_query.unsqueeze(0).expand(1, h.shape[1], -1)
++        h = self.transformer(self.pos + h, q).transpose(0, 1)
+         res = self.linear_class(h)
+ 
+-        return res
++        return res.squeeze(1)
+ 
+ 
+ if __name__ == "__main__":
